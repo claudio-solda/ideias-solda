@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ideias do Setor de Solda</title>
+<meta name="claude:search" content="App de ideias de melhoria para o setor de solda de uma fábrica. A equipe vê ideias prontas por categoria, acrescenta novas ideias e envia as escolhidas pelo WhatsApp. Visual escuro com vermelho e laranja. Também chamado de caixa de ideias ou quadro de sugestões.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f4f5;--card:#fff;--tx:#18181b;--mut:#52525b;--bd:#d4d4d8;--red:#E80020;--org:#E8650A;--sky:#1C7FC4;--gold:#B8860B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1c1c20;--tx:#f4f4f5;--mut:#a1a1aa;--bd:#33333a;--org:#FF8A3D;--sky:#59B8F5;--gold:#F2C037}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1c1c20;--tx:#f4f4f5;--mut:#a1a1aa;--bd:#33333a;--org:#FF8A3D;--sky:#59B8F5;--gold:#F2C037}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 14px 90px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{padding:18px 0 8px}
+h1{margin:0;font-size:22px}
+h1 span{color:var(--red)}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--org);border-radius:12px;padding:12px;margin:10px 0}
+.card.sel{border-color:var(--red);border-left-color:var(--red)}
+.card.novo{border-left-color:var(--sky)}
+.top{display:flex;gap:10px;align-items:flex-start}
+.top input{width:22px;height:22px;margin-top:2px;accent-color:var(--red)}
+.t{font-weight:700}
+.d{color:var(--mut);font-size:14px;margin:4px 0 0}
+.tag{display:inline-block;font-size:12px;color:var(--gold);margin-top:6px}
+.tag.n{color:var(--sky)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 13px}
+button.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.o{background:var(--org);border-color:var(--org);color:#fff;font-weight:700}
+button.s{padding:6px 11px;font-size:14px}
+h2{font-size:18px;margin:22px 0 6px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=tel],select,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+textarea{min-height:90px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);display:flex;gap:10px;align-items:center;z-index:5}
+.bar b{flex:1;font-size:14px}
+.msg{color:var(--sky);font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Ideias do <span>Setor de Solda</span></h1>
+<p class="sub">Marque as ideias que valem a pena, acrescente as suas e envie pelo WhatsApp.</p>
+</header>
+
+<div class="chips" id="chips"></div>
+<div id="lista"></div>
+
+<h2>Nova ideia</h2>
+<div class="card" style="border-left-color:var(--sky)">
+<label for="nome">Seu nome</label>
+<input type="text" id="nome" placeholder="Ex.: Claudio" autocomplete="off">
+<label for="cat">Categoria</label>
+<select id="cat"></select>
+<label for="tit">Título da ideia</label>
+<input type="text" id="tit" placeholder="Ex.: Carrinho de setup na máquina 8" autocomplete="off">
+<label for="desc">Como funciona e o que melhora</label>
+<textarea id="desc" placeholder="Explique em poucas palavras"></textarea>
+<div class="row"><button class="p" id="add">Adicionar ideia</button></div>
+<div class="msg" id="msg"></div>
+</div>
+
+<h2>WhatsApp</h2>
+<div class="card" style="border-left-color:var(--gold)">
+<label for="fone">Número de quem vai receber (com DDD, só números)</label>
+<input type="tel" id="fone" placeholder="Ex.: 11999999999" inputmode="numeric">
+<p class="d">Se deixar em branco, o WhatsApp abre para você escolher o contato.</p>
+</div>
+
+<div class="bar">
+<b id="cont">0 selecionadas</b>
+<button id="todas" class="s">Marcar todas</button>
+<button id="enviar" class="o">Enviar pelo WhatsApp</button>
+</div>
+
+<script>
+var CATS=["Setup","Logística","Produtividade","Qualidade","Pessoas","Manutenção"];
+var BASE=[
+["Setup","Carrinho de setup por máquina","Ferramentas, chaves, pontas e eletrodos separados e identificados em um carrinho, para o setup não depender de procurar material."],
+["Setup","Checklist antes do setup","Antes de começar: pegar o documento, conferir se a máquina está homologada para o item, ver o cadastro e lançar a OP. Se a OP não integrar, seguir a sequência do programa."],
+["Setup","Setup externo e interno separados","Tudo que dá para preparar com a máquina rodando (buscar ferramenta, caixa, bobina) é feito antes. A máquina só para no que realmente exige parada."],
+["Setup","Filmar e cronometrar setups","Filmar 2 ou 3 setups por linha e cronometrar cada etapa para achar o desperdício. Base para o plano SMED."],
+["Logística","Abastecimento antes de acabar","Ronda com horário fixo para levar peça e embalagem às máquinas antes de faltar, como a linha prêmio faz."],
+["Logística","Aviso antecipado de falta de embalagem","Avisar no grupo assim que o estoque de embalagem de um código estiver baixo, para a diretoria decidir a tempo."],
+["Logística","Paleteira e apoio por linha","Ter paleteira em cada linha e um ponto de apoio para retirar caixas, reduzindo a espera pela empilhadeira."],
+["Produtividade","Quadro hora a hora com meta de 20 mil peças","Quadro simples por turno com a meta de peças por hora e o motivo de cada desvio, para sustentar o turno administrativo."],
+["Produtividade","Top 5 paradas por máquina","Lista das 5 maiores paradas de cada máquina, revisada toda semana com plano de ação para cada uma."],
+["Produtividade","Time de apoio de setup por turno","Equipe que faz só o setup e vai para a próxima máquina, deixando o operador focado em produzir."],
+["Qualidade","Autocontrole no início do turno","Operador confere as primeiras peças e preenche o checklist antes de assumir a máquina, com padrão de peça boa e peça ruim no posto."],
+["Qualidade","Conferência de porcas por visão ou dispositivo","Dispositivo ou sistema de visão que impede a saída de peça com porca faltando, evitando problema com o cliente."],
+["Pessoas","Troca de turno organizada","Turno que entra troca EPI, faz diálogo de segurança e documentação, enquanto o turno que sai produz até o fim."],
+["Pessoas","Integração dos temporários","Nos primeiros dias, ensinar o que fazer quando a máquina para: abastecer, limpar e deixar a ferramenta pronta."],
+["Pessoas","Reconhecimento de quem melhora","Mural ou elogio para quem melhora o OEE, para reforçar a cultura de resultado."],
+["Manutenção","Manutenção autônoma","Operador faz limpeza e lubrificação básicas no início do turno, com checklist, para reduzir pequenas paradas."],
+["Manutenção","Peças de desgaste em estoque","Lista de itens críticos de desgaste (pontas, cabos, mangueiras) com quantidade mínima, para não parar à espera de reposição."]
+].map(function(a,i){return{id:"b"+i,c:a[0],t:a[1],d:a[2]}});
+
+function ld(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var extra=ld("ideias_extra",[]),sel={},filtro="Todas";
+var $=function(i){return document.getElementById(i)};
+$("nome").value=ld("ideias_nome","");$("fone").value=ld("ideias_fone","");
+$("cat").innerHTML=CATS.map(function(c){return"<option>"+c+"</option>"}).join("");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function todas(){return extra.concat(BASE)}
+function chips(){
+  $("chips").innerHTML=["Todas","Selecionadas"].concat(CATS).map(function(c){
+    return'<button class="chip'+(c===filtro?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join("");
+}
+function lista(){
+  var it=todas().filter(function(x){return filtro==="Todas"||(filtro==="Selecionadas"?sel[x.id]:x.c===filtro)});
+  $("lista").innerHTML=it.length?it.map(function(x){
+    var n=x.id.charAt(0)==="e";
+    return'<div class="card'+(sel[x.id]?' sel':'')+(n?' novo':'')+'"><div class="top"><input type="checkbox" data-s="'+x.id+'"'+(sel[x.id]?' checked':'')+' aria-label="Selecionar"><div><div class="t">'+esc(x.t)+'</div><div class="d">'+esc(x.d)+'</div><span class="tag'+(n?' n':'')+'">'+esc(x.c)+(n?' · ideia da equipe'+(x.n?' ('+esc(x.n)+')':''):'')+'</span></div></div><div class="row"><button class="s" data-w="'+x.id+'">Enviar só esta</button>'+(n?'<button class="s" data-x="'+x.id+'">Excluir</button>':'')+'</div></div>'}).join(""):'<p class="d">Nenhuma ideia aqui ainda.</p>';
+  var q=Object.keys(sel).filter(function(k){return sel[k]}).length;
+  $("cont").textContent=q+(q===1?" selecionada":" selecionadas");
+}
+function texto(l){
+  var nome=$("nome").value.trim();
+  var s="*Ideias para o Setor de Solda*"+(nome?" - "+nome:"")+"\n\n";
+  l.forEach(function(x,i){s+=(i+1)+". *"+x.t+"* ("+x.c+(x.n?", "+x.n:"")+")\n"+x.d+"\n\n"});
+  return s.trim();
+}
+function zap(l){
+  if(!l.length){alert("Marque pelo menos uma ideia.");return}
+  var f=$("fone").value.replace(/\D/g,"");
+  if(f&&f.length<=11)f="55"+f;
+  var u="https://wa.me/"+f+"?text="+encodeURIComponent(texto(l));
+  var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.c){filtro=t.dataset.c;chips();lista()}
+  else if(t.dataset.w){zap(todas().filter(function(x){return x.id===t.dataset.w}))}
+  else if(t.dataset.x){extra=extra.filter(function(x){return x.id!==t.dataset.x});delete sel[t.dataset.x];sv("ideias_extra",extra);lista()}
+});
+document.addEventListener("change",function(e){
+  if(e.target.dataset.s){sel[e.target.dataset.s]=e.target.checked;lista()}
+});
+$("enviar").onclick=function(){zap(todas().filter(function(x){return sel[x.id]}))};
+$("todas").onclick=function(){
+  var v=todas().filter(function(x){return filtro==="Todas"||x.c===filtro});
+  var all=v.every(function(x){return sel[x.id]});
+  v.forEach(function(x){sel[x.id]=!all});
+  $("todas").textContent=all?"Marcar todas":"Desmarcar";lista();
+};
+$("add").onclick=function(){
+  var t=$("tit").value.trim(),d=$("desc").value.trim();
+  if(!t){$("msg").textContent="Escreva o título da ideia.";return}
+  var id="e"+Date.now();
+  extra.unshift({id:id,c:$("cat").value,t:t,d:d||"(sem descrição)",n:$("nome").value.trim()});
+  sel[id]=true;sv("ideias_extra",extra);
+  $("tit").value="";$("desc").value="";
+  $("msg").textContent="Ideia adicionada e já marcada para envio.";
+  filtro="Todas";chips();lista();
+};
+$("nome").onchange=function(){sv("ideias_nome",$("nome").value.trim())};
+$("fone").onchange=function(){sv("ideias_fone",$("fone").value.trim())};
+chips();lista();
+</script>
+</body>
+</html>
