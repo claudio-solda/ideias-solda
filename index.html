@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <title>Ideias do Setor de Solda</title>
 <meta name="claude:search" content="App de ideias de melhoria para o setor de solda de uma fábrica. A equipe vê ideias prontas por categoria, acrescenta novas ideias e envia as escolhidas pelo WhatsApp. Visual escuro com vermelho e laranja. Também chamado de caixa de ideias ou quadro de sugestões.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E80020">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -164,6 +169,7 @@ $("add").onclick=function(){
 $("nome").onchange=function(){sv("ideias_nome",$("nome").value.trim())};
 $("fone").onchange=function(){sv("ideias_fone",$("fone").value.trim())};
 chips();lista();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 </body>
 </html>
